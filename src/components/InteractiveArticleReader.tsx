@@ -291,7 +291,7 @@ export function InteractiveArticleReader({
     text: string;
     left: number;
     top: number;
-    /** 视口坐标，用于手机端自定义选区底色（弥补 ::selection 不显示） */
+    /** 相对文章卡片（articleScrollRef）内容区的坐标，用于手机端自定义选区底色（弥补 ::selection 不显示） */
     highlightRects: Array<{
       left: number;
       top: number;
@@ -696,14 +696,25 @@ export function InteractiveArticleReader({
       return;
     }
     const { left, top } = computeSelectionPopoverPosition(anchorRect, lineRects);
+    /** 把「文字矩形」换算成相对文章卡片内容区的坐标：两个矩形取自同一套坐标系，差值不受页面横向位移影响 */
+    const scrollEl = articleScrollRef.current;
+    const cardBase = scrollEl
+      ? (() => {
+          const b = scrollEl.getBoundingClientRect();
+          return {
+            left: b.left + scrollEl.clientLeft - scrollEl.scrollLeft,
+            top: b.top + scrollEl.clientTop - scrollEl.scrollTop,
+          };
+        })()
+      : { left: 0, top: 0 };
     selectionTextSnapshotRef.current = text;
     setTextSelectionUi({
       text,
       left,
       top,
       highlightRects: lineRects.map((r) => ({
-        left: r.left,
-        top: r.top,
+        left: r.left - cardBase.left,
+        top: r.top - cardBase.top,
         width: r.width,
         height: r.height,
       })),
@@ -3817,7 +3828,7 @@ export function InteractiveArticleReader({
       <div className="grid flex-1 gap-4 md:grid-cols-2 md:items-start">
         <Card
           ref={articleScrollRef}
-          className={`flex min-h-[280px] flex-col overflow-y-auto md:min-h-[360px] md:max-h-[calc(100vh-100px)] ${
+          className={`relative flex min-h-[280px] flex-col overflow-y-auto md:min-h-[360px] md:max-h-[calc(100vh-100px)] ${
             showMobileSheet
               ? "max-md:max-h-[min(50dvh,calc(100dvh-220px))]"
               : "max-md:max-h-[min(72dvh,calc(100dvh-88px))]"
@@ -3871,6 +3882,21 @@ export function InteractiveArticleReader({
           >
             {articleBody}
           </article>
+          {/* 选区底色画在文章卡片里面（absolute，坐标相对卡片），和文字用同一套坐标，
+              手机上页面被横向挪动 / 缩放时也不会和文字错位 */}
+          {textSelectionUi?.highlightRects.map((r, i) => (
+            <div
+              key={`sel-hl-${i}-${r.top}`}
+              className="pointer-events-none absolute z-[58] rounded-[2px] bg-blue-400/45 ring-1 ring-blue-500/55 dark:bg-blue-400/35 dark:ring-blue-400/50"
+              style={{
+                left: r.left,
+                top: r.top,
+                width: r.width,
+                height: r.height,
+              }}
+              aria-hidden
+            />
+          ))}
         </Card>
 
         <div
@@ -3888,20 +3914,6 @@ export function InteractiveArticleReader({
           </Card>
         </div>
       </div>
-
-      {textSelectionUi?.highlightRects.map((r, i) => (
-        <div
-          key={`sel-hl-${i}-${r.top}`}
-          className="pointer-events-none fixed z-[58] rounded-[2px] bg-blue-400/45 ring-1 ring-blue-500/55 dark:bg-blue-400/35 dark:ring-blue-400/50"
-          style={{
-            left: r.left,
-            top: r.top,
-            width: r.width,
-            height: r.height,
-          }}
-          aria-hidden
-        />
-      ))}
 
       {textSelectionUi ? (
         <div
