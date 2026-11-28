@@ -66,6 +66,9 @@ npm run dev
 浏览器请打开终端里 **Local** 所显示的地址（一般为 [http://localhost:3000](http://localhost:3000)）。若你曾重复启动过开发服务，请优先使用 **`dev:clean`**，并始终使用**同一端口**对应的页面，否则可能看到旧代码或旧数据表现。
 
 ```bash
+# 清理语言标错的文章与词条（默认只预览，加 -- --apply 才写库；需 .env.local 里的 SUPABASE_SERVICE_ROLE_KEY；需 Node 22.6+）
+npm run db:fix-language
+
 # 生产构建（PowerShell 若拦截 npm.ps1，请用 npm.cmd run build）
 npm run build
 

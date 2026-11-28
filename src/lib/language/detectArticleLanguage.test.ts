@@ -22,6 +22,16 @@ describe("detectArticleLanguage", () => {
     expect(detectArticleLanguage(fixture("en-news-article.txt")).language).toBe("en");
   });
 
+  it("recognises a short English email (the bug case) as English", () => {
+    expect(
+      detectArticleLanguage("Dear Julia Thank you so much and understood completely!").language,
+    ).toBe("en");
+  });
+
+  it("recognises a short German message as German", () => {
+    expect(detectArticleLanguage("Liebe Julia, vielen Dank und bitte melde dich bei mir.").language).toBe("de");
+  });
+
   it("returns null for very short or mixed text", () => {
     expect(detectArticleLanguage("Hallo").language).toBeNull();
     expect(detectArticleLanguage("").language).toBeNull();
