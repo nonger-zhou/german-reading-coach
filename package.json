@@ -15,6 +15,7 @@
     "vocab-hypothesis:try": "vitest run --config vitest.live.config.ts experiments/vocabulary-2026-05/vocabularyHypothesisCompare.live.test.ts --testTimeout=900000",
     "audit:ai-vocab-pos": "node --use-system-ca scripts/audit-ai-vocabulary-pos-timeline.mjs",
     "db:cleanup": "node scripts/cleanup-system-grammar-and-summaries.mjs",
+    "db:fix-language": "node --experimental-strip-types scripts/fix-article-language.mjs",
     "vercel": "npx vercel",
     "vercel:prod": "npx vercel --prod",
     "vercel:prod:system-ca": "node scripts/vercel-prod-use-system-ca.cjs"
