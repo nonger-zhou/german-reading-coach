@@ -406,3 +406,10 @@
 - 原因：OpenAI 于 2026-12-11 下线 gpt-5-mini，官方替代 gpt-6.1-terra。
 - 改动：`src/app/api/analyze-article/route.ts` 默认模型改为 `gpt-6.1-terra`；`isReasoningModel` 正则扩到 `gpt-6`（不传 temperature，用 `reasoning_effort: low`）。同步 `.env.example`、README、docs。
 - 提醒：Vercel 若设置过 `OPENAI_ANALYSIS_MODEL=gpt-5-mini` 需删掉或改值。`gpt-4o-mini` 将于 2027-01-14 下线（import-image、enrich-grammar、enrich-vocabulary、explain-grammar-selection），未改。
+
+
+## 2026-12-19 gpt-4o-mini → gpt-6-luna
+
+- 改动：`import-image`、`enrich-grammar`、`enrich-vocabulary`、`explain-grammar-selection` 四个路由默认模型改为 `gpt-6-luna`（支持图片输入），去掉 temperature，加 `reasoning_effort: "low"`；后三者可用 `OPENAI_LIGHT_MODEL` 覆盖，截图导入仍用 `OPENAI_VISION_MODEL`。同步 `.env.example`、README、PRD。
+- 验证：`npm run build` 通过；未做真实 API 调用。
+- 风险：gpt-6-luna 对 `response_format` json_schema 的支持官方页未明确，需 Preview 实测。

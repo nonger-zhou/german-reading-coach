@@ -205,8 +205,8 @@ export async function POST(req: Request): Promise<NextResponse<OkBody | ErrBody>
 
   try {
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      temperature: 0.35,
+      model: process.env.OPENAI_LIGHT_MODEL?.trim() || "gpt-6-luna",
+      reasoning_effort: "low" as const,
       messages: [
         { role: "system", content: isEnglish ? GRAMMAR_ENRICH_SYSTEM_PROMPT_EN : SYSTEM_PROMPT },
         {
