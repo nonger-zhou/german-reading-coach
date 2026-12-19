@@ -420,3 +420,9 @@
 - 现象（GrokBot 发现）：文章里高亮词多，划选整句点「解释语法」时选区跨过高亮词，`range.toString()` 把隐藏浮层里的「发音」按钮文字一起带进去，发给接口后 400。
 - 改动：`domSelection.ts` 新增 `getRangeVisibleText`（跳过 aria-hidden 内的文字节点）；`InteractiveArticleReader.tsx` 的 `showSelectionUiForRange` 改用它。与 2026-11-27 的选区矩形修复同一思路。
 - 验证：`npm test` 206 通过，`npm run build` 通过；未在浏览器实测。
+
+
+## 2026-12-19 文档：模型下线应对办法
+
+- `docs/DEPLOY_VERCEL.md` 新增「OpenAI 模型被下线时怎么办」（各功能模型与环境变量对照、应急与根治步骤）；`PROJECT_STATUS.md` 把 PR #19/#20/#21 更新为已合并上线。
+- 未改代码；build 未受影响。

@@ -127,3 +127,25 @@ Production 环境变量：`RESEND_API_KEY`（Sensitive）、`SIGNUP_NOTIFY_TO`�
 4. Supabase SQL Editor 重跑 `supabase/fixes/011_signup_notify.sql` 的函数部分（`create or replace function …`，URL 已改为新域名）。
 5. Chrome 插件升到 0.1.7（打开新域名导入页；旧域名仍能接收草稿），在 `chrome://extensions/` 重新加载。
 6. 旧地址 `german-reading-coach.vercel.app` 保留不跳转。注意浏览器本地设置（当前学习语言、自动生成开关）和登录状态按网址分开，新地址需重新登录一次。
+
+
+## 附：OpenAI 模型被下线时怎么办（2026-12-19）
+
+**现象**：功能点了报 `404 The model xxx has been deprecated`（例：2026-12-11 gpt-5-mini 下线，「AI 分析本文」全部失败）。
+
+**当前各功能用的模型（均可用环境变量覆盖，改完在 Vercel 重新部署即可，不用改代码）**
+
+| 功能 | 默认模型 | 环境变量 |
+|---|---|---|
+| 整文分析（AI 分析本文） | `gpt-6.1-terra` | `OPENAI_ANALYSIS_MODEL` |
+| 截图 / 拍照导入 | `gpt-6-luna` | `OPENAI_VISION_MODEL` |
+| 词汇补充、语法补充、语法选段解释 | `gpt-6-luna` | `OPENAI_LIGHT_MODEL` |
+
+**处理步骤**
+1. 看报错里的模型名，打开 OpenAI 弃用页（https://developers.openai.com/api/docs/deprecations）查官方推荐的替代模型。
+2. 应急：在 Vercel → Settings → Environment Variables 设上面对应的环境变量为替代模型，重新部署。
+3. 根治：把代码默认值改成替代模型，走 PR + Vercel Preview 验证后再合并（只走 Git，不本机 `vercel:prod`）。
+4. 注意：gpt-5 / gpt-6 / o 系列按「推理模型」调用——不传 `temperature`，传 `reasoning_effort: low`（`analyze-article/route.ts` 的 `isReasoningModel`）；换成其他系列前先确认参数是否兼容。
+5. 检查 Vercel 里是否残留旧模型名的环境变量（残留会让代码默认值失效）。
+
+**已知时间表**：`gpt-4o-mini` 于 2027-01-14 下线（已换为 `gpt-6-luna`）。以后每隔一段时间看一眼弃用页。
