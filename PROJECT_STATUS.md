@@ -10,6 +10,7 @@ German Reading Coach
 
 ## 当前状态
 
+- **划选整句跨过高亮词不再带入「发音」文字（2026-12-19，待审 PR）**：取选区文字时跳过 aria-hidden 的发音浮层，避免「解释语法」报 400。只改取文字的方式，选区矩形与浮层位置逻辑不变。**待办**：PR #20（gpt-4o-mini→gpt-6-luna）已被合并，但尚未在真实环境逐项验证（截图导入、词汇/语法补充、语法选段解释）。
 - **gpt-4o-mini 替换（2026-12-19，待审 PR）**：OpenAI 将于 2027-01-14 下线 gpt-4o-mini。截图导入、词汇补充、语法补充、语法选段解释默认改为 `gpt-6-luna`，不再传 temperature、改用 `reasoning_effort: low`（官方页未说明 gpt-6 是否接受 temperature，故回避）；新增可选环境变量 `OPENAI_LIGHT_MODEL`。**未用真实 OpenAI 调用验证，需在 Vercel Preview 上逐个功能点一遍再合并。**
 - **整文分析模型更换（2026-12-19，待审 PR）**：OpenAI 已于 2026-12-11 下线 `gpt-5-mini`，「AI 分析本文」报 404；默认模型改为官方替代 `gpt-6.1-terra`（`OPENAI_ANALYSIS_MODEL` 仍可覆盖），推理模型判断扩到 gpt-6。`gpt-4o-mini` 已在后续 PR 换为 `gpt-6-luna`（待 Preview 验收）。
 - **手机选词蓝框偏左已改（2026-11-28，待审 PR）**：选区蓝色底色改画在文章卡片内、与文字同一坐标，待 iPhone 验收；浮层位置与页面横向溢出未处理。详见 `DEVELOPMENT_LOG.md`。

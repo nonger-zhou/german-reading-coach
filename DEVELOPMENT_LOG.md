@@ -413,3 +413,10 @@
 - 改动：`import-image`、`enrich-grammar`、`enrich-vocabulary`、`explain-grammar-selection` 四个路由默认模型改为 `gpt-6-luna`（支持图片输入），去掉 temperature，加 `reasoning_effort: "low"`；后三者可用 `OPENAI_LIGHT_MODEL` 覆盖，截图导入仍用 `OPENAI_VISION_MODEL`。同步 `.env.example`、README、PRD。
 - 验证：`npm run build` 通过；未做真实 API 调用。
 - 风险：gpt-6-luna 对 `response_format` json_schema 的支持官方页未明确，需 Preview 实测。
+
+
+## 2026-12-19 划选整句不带入发音按钮文字
+
+- 现象（GrokBot 发现）：文章里高亮词多，划选整句点「解释语法」时选区跨过高亮词，`range.toString()` 把隐藏浮层里的「发音」按钮文字一起带进去，发给接口后 400。
+- 改动：`domSelection.ts` 新增 `getRangeVisibleText`（跳过 aria-hidden 内的文字节点）；`InteractiveArticleReader.tsx` 的 `showSelectionUiForRange` 改用它。与 2026-11-27 的选区矩形修复同一思路。
+- 验证：`npm test` 206 通过，`npm run build` 通过；未在浏览器实测。
