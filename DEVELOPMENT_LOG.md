@@ -398,3 +398,11 @@
 **部署**：PR #2 合并到 main（`ecaabe8`），已 Promote 为 Production。过程中曾误把基于旧 GitHub 代码的 PR #1 自动部署上线，已 Instant Rollback 到 5 月 25 日版本后再上线 PR #2。今后**只走 Git 合并部署**，不再本机 `vercel:prod`（见 `docs/DEPLOY_VERCEL.md` §八）。
 
 **文档**：`docs/USER_MANUAL.md` §7.2、§8.1–8.2、§9.2 改为选词 v2 规则；`docs/DEPLOY_VERCEL.md` 新增 §八。
+
+
+## 2026-12-19 整文分析模型 gpt-5-mini → gpt-6.1-terra
+
+- 现象：点「AI 分析本文」报 `404 The model gpt-5-mini has been deprecated`，反复出现；写入 0 内容。
+- 原因：OpenAI 于 2026-12-11 下线 gpt-5-mini，官方替代 gpt-6.1-terra。
+- 改动：`src/app/api/analyze-article/route.ts` 默认模型改为 `gpt-6.1-terra`；`isReasoningModel` 正则扩到 `gpt-6`（不传 temperature，用 `reasoning_effort: low`）。同步 `.env.example`、README、docs。
+- 提醒：Vercel 若设置过 `OPENAI_ANALYSIS_MODEL=gpt-5-mini` 需删掉或改值。`gpt-4o-mini` 将于 2027-01-14 下线（import-image、enrich-grammar、enrich-vocabulary、explain-grammar-selection），未改。

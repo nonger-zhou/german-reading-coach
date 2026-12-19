@@ -47,18 +47,18 @@ export const maxDuration = 180;
 const LEVELS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 /**
- * 整文分析模型。默认 gpt-5-mini（选词质量明显好于 gpt-4o-mini，单篇约 $0.02–0.03）；
- * 可用环境变量 OPENAI_ANALYSIS_MODEL 覆盖（例如改回 gpt-4o-mini）。
+ * 整文分析模型。默认 gpt-6.1-terra（gpt-5-mini 已于 2026-12-11 被 OpenAI 下线，官方替代即此模型）；
+ * 可用环境变量 OPENAI_ANALYSIS_MODEL 覆盖。
  */
 const ANALYSIS_MODEL =
-  process.env.OPENAI_ANALYSIS_MODEL?.trim() || "gpt-5-mini";
+  process.env.OPENAI_ANALYSIS_MODEL?.trim() || "gpt-6.1-terra";
 
 /** 长文最多分几段分析（每段约 1 万字符；4 段 ≈ 4 万字符，单篇费用约为短文的 4 倍） */
 const MAX_ANALYSIS_CHUNKS = 4;
 
-/** gpt-5 / o 系列为推理模型：不接受 temperature，改用 reasoning_effort */
+/** gpt-5 / gpt-6 / o 系列为推理模型：不接受 temperature，改用 reasoning_effort */
 function isReasoningModel(model: string): boolean {
-  return /^(gpt-5|o\d)/i.test(model);
+  return /^(gpt-[56]|o\d)/i.test(model);
 }
 
 type OkBody = {
