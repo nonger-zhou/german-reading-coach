@@ -135,6 +135,7 @@ import {
   getCaretRangeFromPoint,
   getSelectionAnchorRect,
   getSelectionLineRects,
+  getRangeVisibleText,
   isArticleLearningHighlightTarget,
   scrollElementIntoScrollContainer,
   scrollRectIntoScrollContainer,
@@ -676,7 +677,7 @@ export function InteractiveArticleReader({
   }, []);
 
   const showSelectionUiForRange = useCallback((range: Range) => {
-    const text = range.toString().trim();
+    const text = getRangeVisibleText(range).trim();
     if (!text) {
       selectionTextSnapshotRef.current = null;
       setTextSelectionUi(null);

@@ -91,6 +91,31 @@ export function scrollRectIntoScrollContainer(
   }
 }
 
+/**
+ * 选区里「可见正文」的文字：跳过 aria-hidden 的发音提示框等。
+ * 不直接用 range.toString()：选区跨过已高亮的词时，会把隐藏浮层里的「发音」按钮文字一起带进去，
+ * 发给「解释语法」后导致 400。
+ */
+export function getRangeVisibleText(range: Range): string {
+  const root =
+    range.commonAncestorContainer.nodeType === Node.ELEMENT_NODE
+      ? (range.commonAncestorContainer as Element)
+      : range.commonAncestorContainer.parentElement;
+  if (!root) return range.toString();
+  let out = "";
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n: Node | null;
+  while ((n = walker.nextNode())) {
+    if (!range.intersectsNode(n)) continue;
+    if ((n as Text).parentElement?.closest('[aria-hidden="true"]')) continue;
+    const t = (n as Text).data;
+    const from = n === range.startContainer ? range.startOffset : 0;
+    const to = n === range.endContainer ? range.endOffset : t.length;
+    out += t.slice(from, to);
+  }
+  return out;
+}
+
 /** 选区各行矩形（过滤空 rect）；用于浮层锚点，避免用整块 bounding box 盖住整句 */
 export function getSelectionLineRects(range: Range): DOMRect[] {
   /**
