@@ -48,8 +48,8 @@ export async function POST(req: Request): Promise<NextResponse<OkBody | ErrBody>
   const openai = createServerOpenAIClient({ apiKey, timeout: 110_000, maxRetries: 1 });
   try {
     const completion = await openai.chat.completions.create({
-      model: process.env.OPENAI_VISION_MODEL?.trim() || "gpt-4o-mini",
-      temperature: 0,
+      model: process.env.OPENAI_VISION_MODEL?.trim() || "gpt-6-luna",
+      reasoning_effort: "low" as const,
       messages: [
         { role: "system", content: IMAGE_IMPORT_SYSTEM_PROMPT },
         {
